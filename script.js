@@ -1,27 +1,23 @@
 /* =============================================
-   SATHYA SAI MINI BANK — script.js
+   SATHYA SAI MINI BANK — script.js  (v2)
    ============================================= */
 
 // ---- DOM References ----
-const navbar    = document.getElementById('navbar');
-const hamburger = document.getElementById('hamburger');
-const navLinks  = document.getElementById('navLinks');
-const navItems  = document.querySelectorAll('.nav-link');
-const sections  = document.querySelectorAll('section[id]');
-const revealEls = document.querySelectorAll('.reveal');
-const contactBtn= document.getElementById('contactBtn');
-const toast     = document.getElementById('toast');
+const navbar     = document.getElementById('navbar');
+const hamburger  = document.getElementById('hamburger');
+const navLinks   = document.getElementById('navLinks');
+const navItems   = document.querySelectorAll('.nav-link');
+const sections   = document.querySelectorAll('section[id]');
+const revealEls  = document.querySelectorAll('.reveal');
+const contactBtn = document.getElementById('contactBtn');
+const toast      = document.getElementById('toast');
 
 
 /* ==============================================
    1. STICKY NAVBAR — shadow on scroll
    ============================================== */
 function handleNavbarScroll() {
-  if (window.scrollY > 20) {
-    navbar.classList.add('scrolled');
-  } else {
-    navbar.classList.remove('scrolled');
-  }
+  navbar.classList.toggle('scrolled', window.scrollY > 20);
 }
 window.addEventListener('scroll', handleNavbarScroll, { passive: true });
 
@@ -32,8 +28,6 @@ window.addEventListener('scroll', handleNavbarScroll, { passive: true });
 hamburger.addEventListener('click', () => {
   const isOpen = navLinks.classList.toggle('open');
   hamburger.setAttribute('aria-expanded', isOpen);
-
-  // Animate hamburger → X
   const spans = hamburger.querySelectorAll('span');
   if (isOpen) {
     spans[0].style.transform = 'translateY(7.5px) rotate(45deg)';
@@ -44,23 +38,19 @@ hamburger.addEventListener('click', () => {
   }
 });
 
-// Close menu when a link is clicked (mobile)
+// Close on nav link click
 navItems.forEach(link => {
   link.addEventListener('click', () => {
     navLinks.classList.remove('open');
-    hamburger.querySelectorAll('span').forEach(s => {
-      s.style.transform = ''; s.style.opacity = '';
-    });
+    hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
   });
 });
 
-// Close menu if clicked outside
+// Close on outside click
 document.addEventListener('click', (e) => {
   if (!navbar.contains(e.target)) {
     navLinks.classList.remove('open');
-    hamburger.querySelectorAll('span').forEach(s => {
-      s.style.transform = ''; s.style.opacity = '';
-    });
+    hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
   }
 });
 
@@ -69,19 +59,15 @@ document.addEventListener('click', (e) => {
    3. ACTIVE NAV LINK — highlight on scroll
    ============================================== */
 function updateActiveNavLink() {
-  const scrollY = window.scrollY + 100; // offset for navbar height
-
+  const scrollY = window.scrollY + 100;
   sections.forEach(section => {
     const top    = section.offsetTop;
     const height = section.offsetHeight;
     const id     = section.getAttribute('id');
-
     if (scrollY >= top && scrollY < top + height) {
       navItems.forEach(link => {
         link.classList.remove('active');
-        if (link.getAttribute('href') === `#${id}`) {
-          link.classList.add('active');
-        }
+        if (link.getAttribute('href') === `#${id}`) link.classList.add('active');
       });
     }
   });
@@ -97,14 +83,12 @@ const revealObserver = new IntersectionObserver(
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
-        // Once revealed, no need to keep observing
         revealObserver.unobserve(entry.target);
       }
     });
   },
   { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
 );
-
 revealEls.forEach(el => revealObserver.observe(el));
 
 
@@ -112,45 +96,32 @@ revealEls.forEach(el => revealObserver.observe(el));
    5. CONTACT BUTTON — toast notification
    ============================================== */
 let toastTimer = null;
-
 function showToast() {
   toast.classList.add('show');
-  // Clear any existing timer
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 4000);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
-
 contactBtn.addEventListener('click', showToast);
-
-// Dismiss toast on click
-toast.addEventListener('click', () => {
-  toast.classList.remove('show');
-  clearTimeout(toastTimer);
-});
+toast.addEventListener('click', () => { toast.classList.remove('show'); clearTimeout(toastTimer); });
 
 
 /* ==============================================
-   6. SMOOTH SCROLL for nav links (extra safety)
+   6. SMOOTH SCROLL for anchor links
    ============================================== */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function (e) {
-    const targetId = this.getAttribute('href');
-    const target   = document.querySelector(targetId);
+    const target = document.querySelector(this.getAttribute('href'));
     if (target) {
       e.preventDefault();
-      const offset = parseInt(getComputedStyle(document.documentElement)
-        .getPropertyValue('--nav-h')) || 70;
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
+      const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 70;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
     }
   });
 });
 
 
 /* ==============================================
-   7. INIT — run on page load
+   7. INIT
    ============================================== */
 document.addEventListener('DOMContentLoaded', () => {
   handleNavbarScroll();
